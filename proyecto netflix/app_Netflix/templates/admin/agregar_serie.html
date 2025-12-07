@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 border-bottom border-danger pb-2">Agregar Nueva Serie</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Título</label>
+                <input type="text" name="titulo" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Año de Lanzamiento</label>
+                <input type="number" name="ano" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Género</label>
+                <select name="genero" class="form-select bg-dark text-white border-secondary" required>
+                    <option value="">Selecciona un género</option>
+                    <option value="Acción">Acción</option>
+                  
+                    <option value="Comedia">Comedia</option>
+               
+                    <option value="Terror">Terror</option>
+                    <option value="Ciencia Ficción">Ciencia Ficción</option>
+                    <option value="Romance">Romance</option>
+                
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Clasificación</label>
+                <select name="clasificacion" class="form-select bg-dark text-white border-secondary">
+                    <option value="A">A (Todo Público)</option>
+                    <option value="B">B (+12)</option>
+                    <option value="C">C (+18)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Temporadas</label>
+                <input type="number" name="temporadas" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Episodios Totales</label>
+                <input type="number" name="episodios" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">URL de la Imagen (Portada)</label>
+            <input type="url" name="imagen" class="form-control bg-dark text-white border-secondary" placeholder="https://ejemplo.com/imagen.jpg" required>
+            <div class="form-text text-secondary">Copia y pega el link de una imagen de Google.</div>
+        </div>
+
+
+
+        <button type="submit" class="btn btn-success">Guardar Serie</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary ms-2">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

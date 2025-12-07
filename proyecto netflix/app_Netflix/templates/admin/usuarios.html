@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Administración de Usuarios</h2>
+
+<!-- Estadísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total de Usuarios</h5>
+                <h3>{{ usuarios|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table table-dark table-hover table-striped border border-secondary">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Membresía Actual</th>
+                <th>Fecha Registro</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in usuarios %}
+            <tr>
+                <td>{{ u.id_usuario }}</td>
+                <td>{{ u.nombre }} {{ u.apellido }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    {% if u.rol == 'admin' %}
+                        <span class="badge bg-danger">Admin</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Usuario</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.tipo_membresia }}</td>
+                <td>{{ u.fecha_registro }}</td>
+                <td>
+                    <!-- Botón EDITAR -->
+                    <a href="{% url 'editar_usuario' u.id_usuario %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+
+                    <!-- Botón BORRAR con confirmación -->
+                    <a href="{% url 'borrar_usuario' u.id_usuario %}" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro? Se borrará el usuario y su historial.');">
+                        <i class="bi bi-trash"></i> Borrar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

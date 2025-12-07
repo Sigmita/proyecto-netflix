@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+<style>
+.content-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.content-card:hover .card-img-overlay {
+    opacity: 1 !important;
+}
+
+.genre-btn.active {
+    background-color: #e50914 !important;
+    border-color: #e50914 !important;
+    color: white !important;
+}
+
+.tab-content {
+    min-height: 400px;
+}
+
+/* Botones siempre visibles */
+.card-img-overlay {
+    opacity: 1 !important;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+}
+
+.card-img-overlay .d-flex {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+}
+</style>
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Catálogo</h2>
+
+    <div>
+        {% if not membresia_activa %}
+            <div class="alert alert-warning py-1 m-0">
+                <i class="bi bi-lock-fill"></i> Modo Vista Previa: <a href="{% url 'comprar_membresia' %}" class="alert-link">Suscríbete para desbloquear</a>
+            </div>
+        {% else %}
+            <div class="alert alert-success py-1 m-0">
+                <i class="bi bi-check-circle"></i> Plan {{ tipo_membresia }} activo
+                <form method="post" action="{% url 'cancelar_membresia' %}" class="d-inline ms-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Botones de Género -->
+<div class="mb-5">
+    <h4 class="text-white mb-4 fw-bold">Explorar por Género</h4>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button type="button" class="btn btn-outline-light btn-sm px-3 py-2 fw-semibold active" onclick="filtrarGenero('todos')" style="border-radius: 25px;">Todos</button>
+        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2 fw-semibold" onclick="filtrarGenero('Comedia')" style="border-radius: 25px;">Comedia</button>
+        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2 fw-semibold" onclick="filtrarGenero('Terror')" style="border-radius: 25px;">Terror</button>
+        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2 fw-semibold" onclick="filtrarGenero('Ciencia Ficción')" style="border-radius: 25px;">Ciencia Ficción</button>
+        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2 fw-semibold" onclick="filtrarGenero('Romance')" style="border-radius: 25px;">Romance</button>
+    </div>
+</div>
+
+<!-- Pestañas para Películas y Series -->
+<ul class="nav nav-tabs mb-4" id="contenidoTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="peliculas-tab" data-bs-toggle="tab" data-bs-target="#peliculas" type="button" role="tab">Películas</button>
+    </li>
+    {% if puede_ver_series %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="series-tab" data-bs-toggle="tab" data-bs-target="#series" type="button" role="tab">Series</button>
+    </li>
+    {% endif %}
+</ul>
+
+<div class="tab-content" id="contenidoTabContent">
+    <!-- Pestaña de Películas -->
+    <div class="tab-pane fade show active" id="peliculas" role="tabpanel">
+        <div class="row g-3">
+            {% for p in peliculas %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4 content-item" data-genero="{{ p.genero }}">
+                <div class="card content-card bg-dark text-white border-0 position-relative overflow-hidden" style="transition: all 0.3s ease; cursor: pointer;">
+                    <!-- Imagen con opacidad si no hay membresía -->
+                    <img src="{{ p.imagen }}" class="card-img" alt="{{ p.titulo }}"
+                         style="height: 280px; object-fit: cover; {% if not membresia_activa %}filter: grayscale(80%) blur(1px);{% endif %}">
+
+                    <!-- Overlay con información y botones SIEMPRE VISIBLE -->
+                    <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(transparent, rgba(0,0,0,0.8));">
+                        <h6 class="card-title mb-2 fw-bold">{{ p.titulo }}</h6>
+                        <p class="card-text small text-light mb-3">{{ p.ano_lanzamiento }} • {{ p.genero }} • {{ p.duracion_minutos }} min</p>
+
+                        <div class="d-flex gap-2 justify-content-center">
+                            <!-- BOTÓN VER -->
+                            <a href="{% url 'ver_pelicula' p.id_pelicula %}" class="btn btn-danger btn-lg px-4 py-2 fw-bold rounded-pill shadow-lg" style="background: linear-gradient(45deg, #e50914, #ff6b6b); border: none; font-size: 0.9rem;">
+                                {% if membresia_activa %}
+                                    <i class="bi bi-play-fill me-2"></i>Ver Ahora
+                                {% else %}
+                                    <i class="bi bi-lock-fill me-2"></i>Bloqueado
+                                {% endif %}
+                            </a>
+
+                            <!-- BOTÓN INFO -->
+                            <button type="button" class="btn btn-outline-info btn-lg px-3 py-2 fw-bold rounded-pill shadow-lg border-2" data-bs-toggle="modal" data-bs-target="#infoModal{{ p.id_pelicula }}" title="Ver Información" style="border-color: #17a2b8 !important; color: #17a2b8 !important; background: rgba(23, 162, 184, 0.1);">
+                                <i class="bi bi-info-circle-fill fs-5"></i>
+                            </button>
+
+                            <!-- BOTÓN FAVORITOS -->
+                            <a href="{% url 'agregar_favorito_pelicula' p.id_pelicula %}" class="btn btn-warning btn-lg px-3 py-2 fw-bold rounded-pill shadow-lg" title="Agregar a Favoritos" style="background: linear-gradient(45deg, #ffc107, #ffeb3b); border: none; color: #000;">
+                                {% if membresia_activa %}
+                                    <i class="bi bi-heart-fill fs-5"></i>
+                                {% else %}
+                                    <i class="bi bi-lock-fill fs-5"></i>
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pestaña de Series -->
+    {% if puede_ver_series %}
+    <div class="tab-pane fade" id="series" role="tabpanel">
+        <div class="row g-3">
+            {% for s in series %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card content-card bg-dark text-white border-0 position-relative overflow-hidden" style="transition: all 0.3s ease; cursor: pointer;">
+                    <!-- Imagen normal para series (solo Premium) -->
+                    <img src="{{ s.imagen }}" class="card-img" alt="{{ s.titulo }}"
+                         style="height: 280px; object-fit: cover;">
+
+                    <!-- Overlay con información y botones SIEMPRE VISIBLE -->
+                    <div class="card-img-overlay d-flex flex-column justify-content-end p-3" style="background: linear-gradient(transparent, rgba(0,0,0,0.8));">
+                        <h6 class="card-title mb-2 fw-bold">{{ s.titulo }}</h6>
+                        <p class="card-text small text-light mb-3">{{ s.ano_lanzamiento }} • {{ s.genero }} • {{ s.temporadas }} temp</p>
+
+                        <div class="d-flex gap-2">
+                            <!-- BOTÓN VER -->
+                            <a href="{% url 'ver_serie' s.id_serie %}" class="btn btn-danger btn-sm flex-fill">
+                                <i class="bi bi-play-fill me-1"></i>Ver Ahora
+                            </a>
+
+                            <!-- BOTÓN INFO -->
+                            <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#infoModalSerie{{ s.id_serie }}" title="Ver Información">
+                                <i class="bi bi-info-circle"></i>
+                            </button>
+
+                            <!-- BOTÓN FAVORITOS -->
+                            <a href="{% url 'agregar_favorito_serie' s.id_serie %}" class="btn btn-warning btn-sm" title="Agregar a Favoritos">
+                                <i class="bi bi-heart"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="tab-pane fade" id="series" role="tabpanel">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-lock-fill text-secondary" style="font-size: 4rem;"></i>
+            </div>
+            <h4 class="text-secondary mb-3">Series Disponibles Solo en Plan Premium</h4>
+            <p class="text-muted mb-4">Actualiza tu plan para acceder a todo el catálogo de series.</p>
+            <a href="{% url 'comprar_membresia' %}" class="btn btn-danger btn-lg">
+                <i class="bi bi-star-fill me-2"></i>Actualizar a Premium
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modales de Información de Películas -->
+{% for p in peliculas %}
+<div class="modal fade" id="infoModal{{ p.id_pelicula }}" tabindex="-1" aria-labelledby="infoModalLabel{{ p.id_pelicula }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="infoModalLabel{{ p.id_pelicula }}">{{ p.titulo }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <img src="{{ p.imagen }}" class="img-fluid rounded" alt="{{ p.titulo }}">
+                    </div>
+                    <div class="col-md-8">
+                        <h6 class="text-danger">Información de la Película</h6>
+                        <p><strong>Año:</strong> {{ p.ano_lanzamiento }}</p>
+                        <p><strong>Género:</strong> {{ p.genero }}</p>
+                        <p><strong>Clasificación:</strong> {{ p.clasificacion_edad }}</p>
+                        <p><strong>Duración:</strong> {{ p.duracion_minutos }} minutos</p>
+                        <p><strong>Precio:</strong> ${{ p.precio }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                {% if membresia_activa %}
+                    <a href="{% url 'ver_pelicula' p.id_pelicula %}" class="btn btn-danger">
+                        <i class="bi bi-play-fill me-1"></i>Ver Ahora
+                    </a>
+                {% else %}
+                    <a href="{% url 'comprar_membresia' %}" class="btn btn-warning">
+                        <i class="bi bi-lock-fill me-1"></i>Comprar Membresía
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modales de Información de Series -->
+{% for s in series %}
+<div class="modal fade" id="infoModalSerie{{ s.id_serie }}" tabindex="-1" aria-labelledby="infoModalSerieLabel{{ s.id_serie }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="infoModalSerieLabel{{ s.id_serie }}">{{ s.titulo }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <img src="{{ s.imagen }}" class="img-fluid rounded" alt="{{ s.titulo }}">
+                    </div>
+                    <div class="col-md-8">
+                        <h6 class="text-danger">Información de la Serie</h6>
+                        <p><strong>Año:</strong> {{ s.ano_lanzamiento }}</p>
+                        <p><strong>Género:</strong> {{ s.genero }}</p>
+                        <p><strong>Clasificación:</strong> {{ s.clasificacion_edad }}</p>
+                        <p><strong>Temporadas:</strong> {{ s.temporadas }}</p>
+                        <p><strong>Episodios Totales:</strong> {{ s.episodios_totales }}</p>
+                        <p><strong>Precio:</strong> ${{ s.precio }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                {% if puede_ver_series %}
+                    <a href="{% url 'ver_serie' s.id_serie %}" class="btn btn-danger">
+                        <i class="bi bi-play-fill me-1"></i>Ver Ahora
+                    </a>
+                {% else %}
+                    <a href="{% url 'comprar_membresia' %}" class="btn btn-warning">
+                        <i class="bi bi-lock-fill me-1"></i>Actualizar a Premium
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function filtrarGenero(genero) {
+    // Remover clase active de todos los botones
+    document.querySelectorAll('.d-flex .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    // Agregar clase active al botón seleccionado
+    event.target.classList.add('active');
+
+    // Obtener todas las tarjetas de contenido
+    const tarjetas = document.querySelectorAll('.content-item');
+
+    tarjetas.forEach(tarjeta => {
+        const generoTarjeta = tarjeta.getAttribute('data-genero');
+        if (genero === 'todos' || generoTarjeta === genero) {
+            tarjeta.style.display = 'block';
+        } else {
+            tarjeta.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 border-bottom border-danger pb-2">Editar Serie: {{ s.titulo }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Título</label>
+                <input type="text" name="titulo" value="{{ s.titulo }}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Año de Lanzamiento</label>
+                <input type="number" name="ano" value="{{ s.ano_lanzamiento }}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Género</label>
+                <select name="genero" class="form-select bg-dark text-white border-secondary" required>
+                    <option value="">Seleccionar Género</option>
+                    <option value="Comedia" {% if s.genero == 'Comedia' %}selected{% endif %}>Comedia</option>
+                    <option value="Terror" {% if s.genero == 'Terror' %}selected{% endif %}>Terror</option>
+                    <option value="Ciencia Ficción" {% if s.genero == 'Ciencia Ficción' %}selected{% endif %}>Ciencia Ficción</option>
+                    <option value="Romance" {% if s.genero == 'Romance' %}selected{% endif %}>Romance</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Clasificación</label>
+                <select name="clasificacion" class="form-select bg-dark text-white border-secondary">
+                    <option value="A" {% if s.clasificacion_edad == 'A' %}selected{% endif %}>A (Todo Público)</option>
+                    <option value="B" {% if s.clasificacion_edad == 'B' %}selected{% endif %}>B (+12)</option>
+                    <option value="C" {% if s.clasificacion_edad == 'C' %}selected{% endif %}>C (+18)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Temporadas</label>
+                <input type="number" name="temporadas" value="{{ s.temporadas }}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Episodios Totales</label>
+                <input type="number" name="episodios" value="{{ s.episodios_totales }}" class="form-control bg-dark text-white border-secondary" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">URL de la Imagen (Portada)</label>
+            <input type="url" name="imagen" value="{{ s.imagen }}" class="form-control bg-dark text-white border-secondary" placeholder="https://ejemplo.com/imagen.jpg" required>
+            <div class="form-text text-secondary">Copia y pega el link de una imagen de Google.</div>
+        </div>
+
+        <button type="submit" class="btn btn-warning">Actualizar Cambios</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary ms-2">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

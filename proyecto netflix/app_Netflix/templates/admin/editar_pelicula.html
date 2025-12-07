@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Editar Película: {{ p.titulo }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <!-- Nota el value="{{ p.campo }}" para que aparezca el dato actual -->
+        <div class="mb-3"><label>Título</label><input type="text" name="titulo" value="{{ p.titulo }}" class="form-control bg-dark text-white" required></div>
+        <div class="row">
+            <div class="col"><label>Año</label><input type="number" name="ano" value="{{ p.ano_lanzamiento }}" class="form-control bg-dark text-white" required></div>
+            <div class="col"><label>Género</label><select name="genero" class="form-select bg-dark text-white border-secondary" required>
+                <option value="">Selecciona un género</option>
+                <option value="Comedia" {% if p.genero == 'Comedia' %}selected{% endif %}>Comedia</option>
+                <option value="Terror" {% if p.genero == 'Terror' %}selected{% endif %}>Terror</option>
+                <option value="Ciencia Ficción" {% if p.genero == 'Ciencia Ficción' %}selected{% endif %}>Ciencia Ficción</option>
+                <option value="Romance" {% if p.genero == 'Romance' %}selected{% endif %}>Romance</option>
+            </select></div>
+        </div>
+        <div class="row mt-3">
+            <div class="col"><label>Clasificación</label><input type="text" name="clasificacion" value="{{ p.clasificacion_edad }}" class="form-control bg-dark text-white" required></div>
+            <div class="col"><label>Duración</label><input type="number" name="duracion" value="{{ p.duracion_minutos }}" class="form-control bg-dark text-white" required></div>
+        </div>
+        <div class="mb-3 mt-3"><label>Imagen URL</label><input type="url" name="imagen" value="{{ p.imagen }}" class="form-control bg-dark text-white" required></div>
+
+        <div class="mb-3"><label>Precio</label><input type="number" step="0.01" name="precio" value="{{ p.precio }}" class="form-control bg-dark text-white" placeholder="0.00"></div>
+
+        <button type="submit" class="btn btn-warning">Actualizar Cambios</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

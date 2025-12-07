@@ -1,0 +1,32 @@
+y{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 border-bottom border-danger pb-2">Detalles de la Serie</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <img src="{{ serie.imagen }}" class="img-fluid rounded" alt="{{ serie.titulo }}">
+        </div>
+        <div class="col-md-8">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ serie.titulo }}</h3>
+                    <p class="card-text"><strong>Año:</strong> {{ serie.ano_lanzamiento }}</p>
+                    <p class="card-text"><strong>Género:</strong> {{ serie.genero }}</p>
+                    <p class="card-text"><strong>Clasificación:</strong> {{ serie.clasificacion_edad }}</p>
+                    <p class="card-text"><strong>Temporadas:</strong> {{ serie.temporadas }}</p>
+                    <p class="card-text"><strong>Episodios Totales:</strong> {{ serie.episodios_totales }}</p>
+
+                    <p class="card-text"><strong>ID:</strong> {{ serie.id_serie }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Volver al Dashboard</a>
+        <a href="{% url 'editar_serie' serie.id_serie %}" class="btn btn-warning ms-2">Editar</a>
+        <a href="{% url 'borrar_serie' serie.id_serie %}" class="btn btn-danger ms-2" onclick="return confirm('¿Seguro que deseas eliminar esta serie?');">Eliminar</a>
+    </div>
+</div>
+{% endblock %}

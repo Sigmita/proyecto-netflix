@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 border-bottom border-danger pb-2">Detalles de la Película</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <img src="{{ pelicula.imagen }}" class="img-fluid rounded" alt="{{ pelicula.titulo }}">
+        </div>
+        <div class="col-md-8">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ pelicula.titulo }}</h3>
+                    <p class="card-text"><strong>Año:</strong> {{ pelicula.ano_lanzamiento }}</p>
+                    <p class="card-text"><strong>Género:</strong> {{ pelicula.genero }}</p>
+                    <p class="card-text"><strong>Clasificación:</strong> {{ pelicula.clasificacion_edad }}</p>
+                    <p class="card-text"><strong>Duración:</strong> {{ pelicula.duracion_minutos }} minutos</p>
+                    <p class="card-text"><strong>ID:</strong> {{ pelicula.id_pelicula }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Volver al Dashboard</a>
+        <a href="{% url 'editar_pelicula' pelicula.id_pelicula %}" class="btn btn-warning ms-2">Editar</a>
+        <a href="{% url 'borrar_pelicula' pelicula.id_pelicula %}" class="btn btn-danger ms-2" onclick="return confirm('¿Seguro que deseas eliminar esta película?');">Eliminar</a>
+    </div>
+</div>
+{% endblock %}

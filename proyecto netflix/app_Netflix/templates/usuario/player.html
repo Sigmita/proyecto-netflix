@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container text-center mt-5">
+    <div class="ratio ratio-16x9 bg-black border border-danger mb-4 shadow-lg">
+        <!-- Simulación de pantalla de video -->
+        <div class="d-flex justify-content-center align-items-center h-100 flex-column">
+            <h1 class="text-danger fw-bold display-1">NETFLIX UIII</h1>
+            {% if pelicula %}
+                <h3 class="text-white mt-3">Reproduciendo: {{ pelicula.titulo }}</h3>
+                <div class="spinner-border text-danger mt-3" role="status"></div>
+                <p class="text-secondary mt-2">Cargando película...</p>
+            {% elif serie %}
+                <h3 class="text-white mt-3">Reproduciendo: {{ serie.titulo }}</h3>
+                <div class="spinner-border text-danger mt-3" role="status"></div>
+                <p class="text-secondary mt-2">Cargando serie...</p>
+            {% endif %}
+        </div>
+    </div>
+    <a href="{% url 'catalogo' %}" class="btn btn-outline-light"> < Volver al Catálogo</a>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+body {
+    background-image: url('https://entornoinformativo.com.mx/wp-content/uploads/2025/02/YCGGMLTOEVGZXBDI5C7RI2MBWI.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+</style>
+<div class="row align-items-center" style="min-height: 60vh;">
+    <!-- Sección de Texto -->
+    <div class="col-md-6 text-center text-md-start">
+        <h1 class="display-3 fw-bold text-danger">Películas y series</h1>
+        <h3 class="my-3">Disfruta donde quieras. Cancela cuando quieras.</h3>
+        <p class="lead mb-4">¿Quieres ver algo ya? Ingresa tu email para crear una cuenta o reiniciar tu membresía de Netflix UIII.</p>
+        
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+            {% if not request.session.id_usuario %}
+                <a href="{% url 'registro' %}" class="btn btn-danger btn-lg px-4 me-md-2 fw-bold">Comenzar ></a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">Iniciar Sesión</a>
+            {% else %}
+                <a href="{% url 'catalogo' %}" class="btn btn-danger btn-lg px-4 fw-bold">Ir al Catálogo</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sección de Imagen (Requerimiento de Rúbrica) -->
+    <div class="col-md-6 mt-4 mt-md-0">
+        <div class="position-relative">
+            <!-- Imagen tomada de la red como pide la rúbrica -->
+            <img src="https://assets.nflxext.com/ffe/siteui/vlv3/c38a2d52-138e-48a3-ab68-36787ece46b3/eeb03fc9-99c6-438e-824d-32917ce55783/MX-es-20240101-popsignuptwoweeks-perspective_alpha_website_large.jpg" 
+                 alt="Netflix TV" 
+                 class="img-fluid rounded border border-secondary shadow-lg"
+                 style="opacity: 0.8;">
+            <div class="position-absolute top-50 start-50 translate-middle text-center w-100">
+                <h2 class="fw-bold text-shadow" style="text-shadow: 2px 2px 4px #000;">Entretenimiento Total</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

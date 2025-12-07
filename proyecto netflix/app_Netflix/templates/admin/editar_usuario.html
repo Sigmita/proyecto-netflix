@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Editar Usuario: {{ u.nombre }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row mb-3">
+            <div class="col"><label>Nombre</label><input type="text" name="nombre" value="{{ u.nombre }}" class="form-control bg-dark text-white"></div>
+            <div class="col"><label>Apellido</label><input type="text" name="apellido" value="{{ u.apellido }}" class="form-control bg-dark text-white"></div>
+        </div>
+        <div class="mb-3"><label>Email</label><input type="email" name="email" value="{{ u.email }}" class="form-control bg-dark text-white"></div>
+        
+        <div class="row mb-3">
+            <div class="col">
+                <label>Rol</label>
+                <select name="rol" class="form-select bg-dark text-white">
+                    <option value="usuario" {% if u.rol == 'usuario' %}selected{% endif %}>Usuario Normal</option>
+                    <option value="admin" {% if u.rol == 'admin' %}selected{% endif %}>Administrador</option>
+                </select>
+            </div>
+            <div class="col">
+                <label>Membresía</label>
+                <select name="membresia" class="form-select bg-dark text-white">
+                    <option value="Ninguna" {% if u.tipo_membresia == 'Ninguna' %}selected{% endif %}>Ninguna</option>
+                    <option value="Basico" {% if u.tipo_membresia == 'Basico' %}selected{% endif %}>Básico</option>
+                    <option value="Premium" {% if u.tipo_membresia == 'Premium' %}selected{% endif %}>Premium</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+        <a href="{% url 'ver_usuarios' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
